@@ -6,7 +6,7 @@ import { exemplo } from './exemplo.js';
 const app = $('#app');
 const linkFor = (slug) => `${location.origin}${location.pathname}#/c/${slug}`;
 const SUGESTOES = ['estiver com saudade', 'duvidar do quanto eu te amo', 'estiver com raiva de mim', 'não conseguir dormir', 'precisar rir', 'precisar de coragem', 'for um dia qualquer', 'estiver triste'];
-const CHUVAS = ['', '💋', '💛', '🌷', '✨', '🎀', '🐝', '⭐'];
+const CHUVAS = ['', '💛', '🩵', '❤️', '🩷', '🧡', '💙', '💜', '🖤', '🤍', '💋', '🌷', '✨', '🎀', '🐝', '⭐'];
 const EMAIL = 'elisaacristo@gmail.com';
 
 addEventListener('pointermove', (e) => {
@@ -70,7 +70,7 @@ function home(logged) {
   $('.hero-env', app).onclick = () => {
     if (++toques < 3) return;
     toques = 0;
-    folha(`<h2>Achou o segredo 👀</h2><p>Obrigada, marquin, amor, por me fazer ter essa ideia 💛</p>`);
+    folha(`<h2>Achou o segredo 👀</h2><p>Obrigada, marquin, meu amor. 🩵</p>`);
   };
 }
 
@@ -127,7 +127,7 @@ function legal(tipo) {
   `;
   app.innerHTML = `
   <div class="card legal">
-    <a class="inicio" href="#/">Início</a>
+    <a class="inicio" href="#/"><- Início</a>
     ${html}
   </div>`;
 }
@@ -156,7 +156,7 @@ function auth() {
   const draw = () => {
     app.innerHTML = `
     <div class="card auth">
-      <a class="inicio" href="#/>Início</a>
+      <a class="inicio" href="#/"><- Início</a>
       <h2>${signup ? 'Criar conta' : 'Entrar'}</h2>
       ${db.demo ? '<p class="note">Isso é uma prévia. O login começa a funcionar quando o Supabase estiver ligado. Por enquanto, não digite sua senha de verdade.</p><a class="btn" href="#/painel">Continuar no modo demo</a>' : ''}
       <form ${db.demo ? 'hidden' : ''}>
@@ -193,7 +193,7 @@ async function dashboard(user) {
   const list = await db.list();
   app.innerHTML = `
   <div class="dash">
-    <a class="inicio" href="#/">Início</a>
+    <a class="inicio" href="#/"><- Início</a>
     <header><div><p class="kicker">${esc(user.email)}</p><h2>Minhas cartinhas</h2></div>
       <a class="btn" href="#/nova">+ Nova</a></header>
     ${db.demo ? '<p class="note">Modo demo: as cartas ficam só neste navegador e o link só abre aqui. Ligue o Supabase pra mandar de verdade (passo a passo no README).</p>' : ''}
