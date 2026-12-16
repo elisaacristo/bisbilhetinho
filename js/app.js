@@ -292,7 +292,7 @@ function editor(letter) {
     <button class="btn big">Salvar cartinha</button>
   </form>`;
   const f = $('form', app);
-  const photoField = (el, obj, key) => {
+  const photoField = (el, obj, key, onClear) => {
     const draw = () => {
       el.innerHTML = safeImg(obj[key])
         ? `<img src="${esc(obj[key])}" alt="Pré-visualização da foto"><button type="button" data-x>tirar foto</button>`
@@ -302,7 +302,10 @@ function editor(letter) {
         const file = await pickPhoto();
         try { obj[key] = await compress(file); draw(); } catch { toast('Não consegui ler essa imagem, tente JPG ou PNG'); }
       };
-      if (x) x.onclick = () => { obj[key] = ''; draw(); };
+      if (x) x.onclick = () => {
+        if (onClear) return onClear();
+        obj[key] = ''; draw();
+      };
     };
     draw();
   };
@@ -317,9 +320,10 @@ function editor(letter) {
           ? `<input data-f="legenda" maxlength="80" placeholder="legenda" value="${esc(it.legenda)}">`
           : `<input data-f="quando" maxlength="100" list="sug" placeholder="abra quando..." value="${esc(it.quando)}"><textarea data-f="texto" rows="3" maxlength="1500" placeholder="a mensagem escondida">${esc(it.texto)}</textarea>`)
           + `<button type="button" class="link">remover</button>`;
-        photoField($('.photo', d), it, kind === 'fotos' ? 'src' : 'foto');
+        const remove = () => { arr.splice(i, 1); drawLists(); };
+        photoField($('.photo', d), it, kind === 'fotos' ? 'src' : 'foto', kind === 'fotos' ? remove : null);
         $$('[data-f]', d).forEach(inp => inp.oninput = () => it[inp.dataset.f] = inp.value);
-        $('.link', d).onclick = () => { arr.splice(i, 1); drawLists(); };
+        $('.link', d).onclick = remove;
         box.append(d);
       });
       $(`[data-add=${kind}]`, f).hidden = arr.length >= (kind === 'fotos' ? 4 : 12);
