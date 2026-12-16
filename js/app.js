@@ -7,6 +7,7 @@ const app = $('#app');
 const linkFor = (slug) => `${location.origin}${location.pathname}#/c/${slug}`;
 const SUGESTOES = ['estiver com saudade', 'duvidar do quanto eu te amo', 'estiver com raiva de mim', 'não conseguir dormir', 'precisar rir', 'precisar de coragem', 'for um dia qualquer', 'estiver triste'];
 const CHUVAS = ['', '💋', '💛', '🌷', '✨', '🎀', '🐝', '⭐'];
+const EMAIL = 'elisaacristo@gmail.com';
 
 addEventListener('pointermove', (e) => {
   $$('.env .pupils').forEach(p => {
@@ -67,7 +68,6 @@ function home(logged) {
   $('[data-contato]', app).onclick = contato;
 }
 
-const EMAIL = 'elisaacristo@gmail.com';
 async function copiar(texto, msg) {
   try { await navigator.clipboard.writeText(texto); toast(msg); }
   catch { toast('Não consegui copiar. Segure o texto pra selecionar e copiar.'); }
