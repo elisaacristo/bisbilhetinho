@@ -96,9 +96,12 @@ export function renderCarta(app, c, responses, ctx) {
         <button class="btn">Enviar reação</button>
       </form>
       <form class="recado"><textarea rows="3" maxlength="1000" placeholder="deixe um recadinho pra ${esc(c.de)}" required></textarea><button class="btn">Mandar recadinho</button></form>
-      <a class="assina" href="#/">feita no Bisbilhetinho 👀</a>
-      ${ctx.mode === 'real' ? `<a class="assina" href="mailto:elisaacristo@gmail.com?subject=${encodeURIComponent('Denúncia de cartinha: ' + ctx.slug)}">Denunciar conteúdo impróprio</a>` : ''}
-    </section>
+      <a class="assina" href="#/">
+        <b>Feito no Bisbilhetinho 👀</b>
+        <span>Venha fazer o seu também</span>
+      </a>
+      ${ctx.mode === 'real' ? `<a class="denuncia" href="mailto:elisaacristo@gmail.com?subject=${encodeURIComponent('Denúncia de cartinha: ' + ctx.slug)}">Denunciar conteúdo impróprio</a>` : ''}
+      </section>
   </article>`;
 
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .06 });

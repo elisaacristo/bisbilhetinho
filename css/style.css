@@ -842,10 +842,38 @@ legend {
 }
 
 .assina {
-    display: block;
-    margin-top: 28px;
+    display: grid;
+    gap: 2px;
+    margin-top: 32px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    border: 2px solid color-mix(in srgb, var(--destaque) 55%, transparent);
+    background: color-mix(in srgb, var(--destaque) 12%, var(--fundo));
+    color: var(--texto);
+    text-decoration: none;
+    transition: transform .12s;
+}
+
+.assina:active {
+    transform: scale(.98);
+}
+
+.assina b {
+    font-size: 15px;
+    color: var(--destaque);
+}
+
+.assina span {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: .9;
+}
+
+.denuncia {
+    display: inline-block;
+    margin-top: 18px;
     font-size: 12px;
-    opacity: .6;
+    opacity: .55;
 }
 
 .chuva {
