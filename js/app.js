@@ -6,7 +6,7 @@ import { exemplo } from './exemplo.js';
 const app = $('#app');
 const linkFor = (slug) => `${location.origin}${location.pathname}#/c/${slug}`;
 const SUGESTOES = ['estiver com saudade', 'duvidar do quanto eu te amo', 'estiver com raiva de mim', 'não conseguir dormir', 'precisar rir', 'precisar de coragem', 'for um dia qualquer', 'estiver triste'];
-const CHUVAS = ['', '💛', '🩵', '❤️', '🩷', '🧡', '💙', '💜', '🖤', '🤍', '❣️', '💋', '🌷', '🌹', '🌻', '🍀', '🌺', '🎂', '🍰', '🧁', '✨', '⭐', '🌟', '🎉', '🎊', '🎆', '🎇', '🎀', '🎄', '', ''];
+const CHUVAS = ['', '💛', '🩵', '❤️', '🩷', '🧡', '💙', '💜', '🖤', '🤍', '❣️', '💋', '🌷', '🌹', '🌻', '🍀', '🌺', '🎂', '🍰', '🧁', '✨', '⭐', '🌟', '🎉', '🎊', '🎆', '🎇', '🎀', '🎄'];
 const EMAIL = 'elisaacristo@gmail.com';
 
 addEventListener('pointermove', (e) => {
