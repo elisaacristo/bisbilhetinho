@@ -107,12 +107,18 @@ begin
     end if;
     insert into responses (letter_id, kind, body) values (l.id, 'reply', btrim(p_body));
   elsif p_kind = 'photo' then
-    if p_slot not between 0 and 3 or p_body !~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+$' or length(p_body) > 500000 then
+    if p_slot not between 0 and 3 then
       return jsonb_build_object('error','invalid');
     end if;
-    insert into responses (letter_id, kind, slot, body) values (l.id, 'photo', p_slot, p_body)
-      on conflict do nothing;
-    if not found then return jsonb_build_object('error','taken'); end if;
+    if coalesce(p_body, '') = '' then
+      delete from responses where letter_id = l.id and kind = 'photo' and slot = p_slot;
+    else
+      if p_body !~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+$' or length(p_body) > 500000 then
+        return jsonb_build_object('error','invalid');
+      end if;
+      insert into responses (letter_id, kind, slot, body) values (l.id, 'photo', p_slot, p_body)
+        on conflict (letter_id, slot) where kind = 'photo' do update set body = excluded.body, created_at = now();
+    end if;
   else
     return jsonb_build_object('error','invalid');
   end if;
