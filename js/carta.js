@@ -97,6 +97,7 @@ export function renderCarta(app, c, responses, ctx) {
       </form>
       <form class="recado"><textarea rows="3" maxlength="1000" placeholder="deixe um recadinho pra ${esc(c.de)}" required></textarea><button class="btn">Mandar recadinho</button></form>
       <a class="assina" href="#/">feita no Bisbilhetinho 👀</a>
+      ${ctx.mode === 'real' ? `<a class="assina" href="mailto:elisaacristo@gmail.com?subject=${encodeURIComponent('Denúncia de cartinha: ' + ctx.slug)}">Denunciar conteúdo impróprio</a>` : ''}
     </section>
   </article>`;
 

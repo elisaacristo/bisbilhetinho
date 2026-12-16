@@ -25,6 +25,8 @@ async function route() {
   try {
     if (page === 'c' && arg) return await gate(app, arg);
     if (page === 'exemplo') return renderCarta(app, exemplo(), [], { mode: 'exemplo' });
+    if (page === 'termos') return legal('termos');
+    if (page === 'privacidade') return legal('privacidade');
     if (page === 'entrar' && db.demo) return auth();
     const user = await db.user();
     if (!user) return page === 'entrar' ? auth() : home(false);
@@ -58,6 +60,8 @@ function home(logged) {
     <div class="home-links">
       ${!logged || db.demo ? '<a class="link" href="#/entrar">Entrar ou criar conta</a>' : ''}
       <button class="link" data-contato>Fale conosco</button>
+      <a class="link" href="#/termos">Termos de Uso</a>
+      <a class="link" href="#/privacidade">Privacidade</a>
     </div>
   </div>`;
   $('[data-contato]', app).onclick = contato;
@@ -71,9 +75,15 @@ async function copiar(texto, msg) {
 function folha(html) {
   const o = document.createElement('div'); o.className = 'overlay folha';
   o.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}<button class="link" data-fechar>Fechar</button></div>`;
-  const close = () => { o.remove(); removeEventListener('hashchange', close); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const close = () => {
+    o.remove();
+    removeEventListener('hashchange', close);
+    removeEventListener('keydown', onKey);
+  };
   o.onclick = (e) => { if (e.target === o || e.target.closest('[data-fechar]')) close(); };
   addEventListener('hashchange', close);
+  addEventListener('keydown', onKey);
   document.body.append(o);
   return o;
 }
@@ -83,6 +93,37 @@ function contato() {
     <a class="btn" href="mailto:${EMAIL}?subject=Bisbilhetinho" target="_blank" rel="noopener">Abrir meu e-mail</a>
     <button class="btn ghost" data-copiar>Copiar e-mail</button>`);
   $('[data-copiar]', o).onclick = () => copiar(EMAIL, 'E-mail copiado!');
+}
+function legal(tipo) {
+  const isTermos = tipo === 'termos';
+  const html = isTermos ? `
+    <h2>Termos de Uso</h2>
+    <p class="hint">Última atualização: dezembro de 2026</p>
+    <p>O <b>Bisbilhetinho</b> é um projeto gratuito para criação e compartilhamento de cartas digitais pessoais.</p>
+    <h3>1. Responsabilidade pelo conteúdo</h3>
+    <p>Você é inteiramente responsável pelos textos, fotos, links e recadinhos enviados na plataforma. É proibido publicar conteúdo ilegal, ofensivo, difamatório, pornográfico, que viole direitos autorais ou a privacidade de terceiros.</p>
+    <h3>2. Disponibilidade do serviço</h3>
+    <p>Por ser uma ferramenta gratuita, o Bisbilhetinho é oferecido "como está", sem garantia de disponibilidade contínua ou armazenamento permanente. Recomendamos guardar cópias das suas fotos e textos importantes.</p>
+    <h3>3. Remoção de conteúdo e contas</h3>
+    <p>Podemos remover cartinhas ou suspender contas que violem estes Termos ou mediante denúncia fundamentada enviada para <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+  ` : `
+    <h2>Política de Privacidade</h2>
+    <p class="hint">Última atualização: dezembro de 2026</p>
+    <p>Esta política explica como o <b>Bisbilhetinho</b> trata seus dados pessoais em conformidade com a LGPD (Lei nº 13.709/2018).</p>
+    <h3>1. Quais dados coletamos</h3>
+    <p>Coletamos apenas o mínimo necessário para o funcionamento do site: seu e-mail e senha (armazenada em formato criptografado) para autenticação, além dos textos, fotos, reações e recadinhos que você ou quem recebe a carta decidem salvar.</p>
+    <h3>2. Onde os dados ficam armazenados</h3>
+    <p>O site é hospedado na Vercel e o banco de dados, autenticação e imagens ficam hospedados no Supabase. Não vendemos nem compartilhamos seus dados com terceiros para fins comerciais ou publicitários.</p>
+    <h3>3. Cookies e armazenamento local</h3>
+    <p>Não utilizamos cookies de rastreamento, anúncios ou analytics de terceiros. Usamos apenas armazenamento local essencial do navegador para manter sua sessão de login ativa.</p>
+    <h3>4. Seus direitos e exclusão de dados</h3>
+    <p>Você pode editar ou apagar suas cartinhas a qualquer momento pelo painel. Para solicitar acesso, correção ou a exclusão completa da sua conta e de todas as imagens associadas, envie um e-mail para <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+  `;
+  app.innerHTML = `
+  <div class="card legal">
+    <a class="inicio" href="#/">← Início</a>
+    ${html}
+  </div>`;
 }
 function compartilhar(l) {
   const url = linkFor(l.slug), texto = 'Fiz uma cartinha pra você 💌';
@@ -115,6 +156,11 @@ function auth() {
       <form ${db.demo ? 'hidden' : ''}>
         <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
         <label>Senha<input type="password" name="pw" required minlength="6" autocomplete="${signup ? 'new-password' : 'current-password'}"></label>
+        ${signup ? `
+          <label class="inline aceite">
+            <input type="checkbox" name="aceite" required>
+            <span>Li e concordo com os <a href="#/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="#/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+          </label>` : ''}
         <p class="err"></p>
         <button class="btn">${signup ? 'Cadastrar' : 'Entrar'}</button>
       </form>
@@ -154,7 +200,7 @@ async function dashboard(user) {
     const reaction = rs.find(r => r.kind === 'reaction'), replies = rs.filter(r => r.kind === 'reply');
     const li = document.createElement('li');
     li.innerHTML = `
-      <div class="thumb">${safeImg(c.capa) ? `<img src="${esc(c.capa)}" alt="">` : '💌'}</div>
+      <div class="thumb">${safeImg(c.capa) ? `<img src="${esc(c.capa)}" alt="Capa da cartinha ${esc(c.titulo)}">` : '💌'}</div>
       <div class="info">
         <small>para ${esc(c.para)}</small><h3>${esc(c.titulo)}</h3>
         <p class="stats">👀 ${l.views} ${l.views == 1 ? 'abertura' : 'aberturas'} ${l.locked ? ' · 🔒 com senha' : ''} ${lerReacao(reaction?.body) ? ' · ' + esc(lerReacao(reaction.body).join(' ')) : ''}</p>
@@ -243,7 +289,7 @@ function editor(letter) {
   const photoField = (el, obj, key) => {
     const draw = () => {
       el.innerHTML = safeImg(obj[key])
-        ? `<img src="${esc(obj[key])}" alt=""><button type="button" data-x>tirar foto</button>`
+        ? `<img src="${esc(obj[key])}" alt="Pré-visualização da foto"><button type="button" data-x>tirar foto</button>`
         : `<button type="button" data-p>escolher foto</button>`;
       const p = $('[data-p]', el), x = $('[data-x]', el);
       if (p) p.onclick = async () => {
@@ -289,7 +335,7 @@ function editor(letter) {
     const t = temaAtual(), k = coresDe(t), box = $('.amostra-carta', f);
     $('.cores', f).hidden = t.id !== 'personalizado';
     box.style.background = k.fundo; box.style.color = k.texto; $('i', box).style.background = k.destaque;
-    $('.aviso', f).hidden = contraste(k.fundo, k.texto) >= 4;
+    $('.aviso', f).hidden = contraste(k.fundo, k.texto) >= 4.5;
   };
   f.addEventListener('input', syncTema); f.addEventListener('change', syncTema); syncTema();
   f.estilo.onchange = () => {
