@@ -66,6 +66,12 @@ function home(logged) {
     </div>
   </div>`;
   $('[data-contato]', app).onclick = contato;
+  let toques = 0;
+  $('.hero-env', app).onclick = () => {
+    if (++toques < 3) return;
+    toques = 0;
+    folha(`<h2>Achou o segredo 👀</h2><p>Obrigada, marquin, amor, por me fazer ter essa ideia 💛</p>`);
+  };
 }
 
 async function copiar(texto, msg) {
