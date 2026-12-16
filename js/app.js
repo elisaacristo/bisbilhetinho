@@ -131,7 +131,7 @@ function compartilhar(l) {
     ${db.demo ? '<p class="note">Você está no modo demo, então esse link ainda não abre pra outras pessoas.</p>' : ''}
     ${l.locked ? '<p class="hint">Essa cartinha tem senha. Lembre de contar a senha pra pessoa.</p>' : ''}
     <p class="selecionavel url">${esc(url)}</p>
-    <a class="btn" href="https://wa.me/?text=${encodeURIComponent(texto + '\n' + url)}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn" href="https://api.whatsapp.com/send?text=${encodeURIComponent(texto + '\n' + url)}" target="_blank" rel="noopener">WhatsApp</a>
     <a class="btn" data-insta href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener">Instagram</a>
     <p class="hint">O Instagram não recebe o link direto: a gente copia e você cola na conversa.</p>
     <button class="btn" data-copiar>Copiar link</button>
