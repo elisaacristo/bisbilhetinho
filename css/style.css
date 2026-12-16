@@ -172,4 +172,5 @@ legend{font:400 20px var(--serif);padding:0 8px}
 .selecionavel.url{font-size:13px;font-weight:400}
 .auth .note{margin:12px 0 18px}
 .auth a.link{display:block;margin-top:8px}
+.auth .inicio { display: block; text-align: left; margin-bottom: 12px; }
 @media (prefers-reduced-motion:reduce){.chuva{display:none}*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}

@@ -109,6 +109,7 @@ function auth() {
   const draw = () => {
     app.innerHTML = `
     <div class="card auth">
+      <a class="inicio" href="#/">← Início</a>
       <h2>${signup ? 'Criar conta' : 'Entrar'}</h2>
       ${db.demo ? '<p class="note">Isso é uma prévia. O login começa a funcionar quando o Supabase estiver ligado. Por enquanto, não digite sua senha de verdade.</p><a class="btn" href="#/painel">Continuar no modo demo</a>' : ''}
       <form ${db.demo ? 'hidden' : ''}>
@@ -118,7 +119,6 @@ function auth() {
         <button class="btn">${signup ? 'Cadastrar' : 'Entrar'}</button>
       </form>
       ${db.demo ? '' : `<button class="link troca">${signup ? 'Já tenho conta' : 'Ainda não tenho conta'}</button>`}
-      <a class="inicio" href="#/">← Início</a>
     </div>`;
     if (db.demo) return;
     $('.troca', app).onclick = () => { signup = !signup; draw(); };
