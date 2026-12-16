@@ -242,7 +242,7 @@ function editor(letter) {
   c.abra ??= [];
   app.innerHTML = `
   <form class="editor">
-    <header><a class="inicio" href="#/painel">← Voltar</a><h2>${isNew ? 'Nova cartinha' : 'Editar cartinha'}</h2></header>
+    <header><a class="inicio" href="#/painel"><- Voltar</a><h2>${isNew ? 'Nova cartinha' : 'Editar cartinha'}</h2></header>
     <fieldset><legend>1. A carta</legend>
       <label>De<input name="de" required maxlength="80" value="${esc(c.de)}" placeholder="seu nome"></label>
       <label>Para<input name="para" required maxlength="80" value="${esc(c.para)}" placeholder="nome de quem recebe"></label>
