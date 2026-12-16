@@ -32,7 +32,7 @@ const COPAS = {
   vida:      { folhas: [0x3f8f4a, 0x56a65a, 0x2f7a3d, 0x79b866], enfeites: [0xe63946, 0xff8c42], tronco: 0x6b4226, chao: 0xa3be7a },
 };
 
-export function montar(host, estilo, fotos, guest, addPhoto) {
+export function montar(host, estilo, fotos, guest, addPhoto, removePhoto) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
@@ -122,10 +122,50 @@ export function montar(host, estilo, fotos, guest, addPhoto) {
   };
   size(); addEventListener('resize', size);
 
-  function show(d) {
+    function setFrame(hit, data) {
+    const d = hit.userData;
+    d.src = data || '';
+    hit.material.map.dispose();
+    hit.material.map = frameTexture(d.src, d.mine ? '♥' : '+');
+    hit.material.needsUpdate = true;
+  }
+
+  function show(hit) {
+    const d = hit.userData;
     const v = document.createElement('div'); v.className = 'overlay';
-    v.innerHTML = `<figure class="quadro"><img src="${esc(d.src)}" alt=""><figcaption>${esc(d.legenda)}</figcaption><button class="x" aria-label="fechar">✕</button></figure>`;
+    v.innerHTML = `<div class="quadro-wrap">
+      <figure class="quadro"><img src="${esc(d.src)}" alt=""><figcaption>${esc(d.legenda)}</figcaption><button class="x" aria-label="fechar">✕</button></figure>
+      ${!d.mine ? `<div class="quadro-acts">
+        <button type="button" class="btn sm" data-a="trocar">Trocar foto</button>
+        <button type="button" class="btn sm ghost" data-a="tirar">Tirar foto</button>
+      </div>` : ''}
+    </div>`;
     v.onclick = (e) => { if (e.target === v || e.target.closest('.x')) v.remove(); };
+    if (!d.mine) {
+      const trocar = v.querySelector('[data-a=trocar]');
+      const tirar = v.querySelector('[data-a=tirar]');
+      trocar.onclick = async () => {
+        if (busy) return;
+        busy = true;
+        try {
+          const data = await addPhoto(d.slot);
+          if (data) { setFrame(hit, data); v.querySelector('img').src = data; }
+        } finally { busy = false; }
+      };
+      tirar.onclick = async () => {
+        if (busy || !removePhoto) return;
+        if (!tirar.dataset.sure) {
+          tirar.dataset.sure = 1;
+          tirar.textContent = 'Toque de novo pra tirar';
+          setTimeout(() => { delete tirar.dataset.sure; tirar.textContent = 'Tirar foto'; }, 4000);
+          return;
+        }
+        busy = true;
+        try {
+          if (await removePhoto(d.slot)) { setFrame(hit, ''); v.remove(); }
+        } finally { busy = false; }
+      };
+    }
     host.append(v);
   }
   let vel = .003, drag = null, moved = 0, busy = false;
@@ -144,14 +184,15 @@ export function montar(host, estilo, fotos, guest, addPhoto) {
     const hit = ray.intersectObjects(tree.children)[0]?.object;
     if (!hit || !frames.includes(hit)) return;
     const d = hit.userData;
-    if (d.src) return show(d);
+    if (d.src) return show(hit);
     if (d.mine) return;
     busy = true;
     try {
       const data = await addPhoto(d.slot);
-      if (data) { d.src = data; hit.material.map.dispose(); hit.material.map = frameTexture(data, '+'); hit.material.needsUpdate = true; }
+      if (data) setFrame(hit, data);
     } finally { busy = false; }
   };
+
   let raf;
   const loop = (t) => {
     raf = requestAnimationFrame(loop);
