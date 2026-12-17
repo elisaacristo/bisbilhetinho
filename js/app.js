@@ -300,6 +300,7 @@ function editor(letter) {
       const p = $('[data-p]', el), x = $('[data-x]', el);
       if (p) p.onclick = async () => {
         const file = await pickPhoto();
+        if (!file) return;
         try { obj[key] = await compress(file); draw(); } catch { toast('Não consegui ler essa imagem, tente JPG ou PNG'); }
       };
       if (x) x.onclick = () => {
