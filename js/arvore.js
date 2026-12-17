@@ -166,6 +166,8 @@ export function montar(host, estilo, fotos, guest, addPhoto, removePhoto) {
         } finally { busy = false; }
       };
     }
+    v.style.pointerEvents = 'none';
+    setTimeout(() => { v.style.pointerEvents = ''; }, 350);
     host.append(v);
   }
   let vel = .003, drag = null, moved = 0, busy = false;
