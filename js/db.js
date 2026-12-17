@@ -107,7 +107,10 @@ function demoDb() {
     async respond(slug, pw, kind, body, slot = 0) {
       const r = await find(slug, pw); if (r.error) return r;
       if (kind === 'reaction') r.l.responses = r.l.responses.filter(x => x.kind !== 'reaction');
-      if (kind === 'photo' && r.l.responses.some(x => x.kind === 'photo' && x.slot === slot)) return { error: 'taken' };
+      if (kind === 'photo') {
+        r.l.responses = r.l.responses.filter(x => !(x.kind === 'photo' && x.slot === slot));
+        if (!body) { await write(r.all); return { ok: true }; }
+      }
       r.l.responses.push({ kind, body, slot }); await write(r.all);
       return { ok: true };
     },
