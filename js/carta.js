@@ -162,15 +162,29 @@ export function renderCarta(app, c, responses, ctx) {
   };
   $$('.mini', app).forEach(b => b.onclick = () => raspadinha(c.abra[b.dataset.i], () => b.classList.add('lida')));
 
-  const btn = $('.abrir-arvore', app);
-  if (btn) btn.onclick = () => abrirArvore(c.arvore.estilo, c.arvore.fotos || [], guest, async (slot) => {
-    if (ctx.mode !== 'real') { toast('Aqui quem recebe pendura uma foto'); return null; }
-    const file = await pickPhoto();
-    let data = await compress(file, 720, .72);
-    if (data.length > 480000) data = await compress(file, 520, .6);
-    if (!await send('photo', data, slot)) return null;
-    guest[slot] = data; return data;
-  });
+    const btn = $('.abrir-arvore', app);
+  if (btn) btn.onclick = () => abrirArvore(
+    c.arvore.estilo,
+    c.arvore.fotos || [],
+    guest,
+    async (slot) => {
+      if (ctx.mode !== 'real') { toast('Aqui quem recebe pendura uma foto'); return null; }
+      const file = await pickPhoto();
+      let data = await compress(file, 720, .72);
+      if (data.length > 480000) data = await compress(file, 520, .6);
+      if (!await send('photo', data, slot)) return null;
+      guest[slot] = data;
+      toast('Foto pendurada na árvore ✨');
+      return data;
+    },
+    async (slot) => {
+      if (ctx.mode !== 'real') { toast('Isso é só a prévia'); return false; }
+      if (!await send('photo', '', slot)) return false;
+      delete guest[slot];
+      toast('Foto removida da árvore');
+      return true;
+    }
+  );
 }
 
 function player(id) {
@@ -271,7 +285,7 @@ async function abrirArvore(estilo, fotos, guest, addPhoto) {
   try {
     const { montar } = await import('./arvore.js');
     if (!o.isConnected) return;
-    dispose = montar(o, o.dataset.estilo, fotos, guest, addPhoto);
+    dispose = montar(o, o.dataset.estilo, fotos, guest, addPhoto,removePhoto);
     $('.loading', o).remove();
   } catch (e) { console.error(e); $('.loading', o).textContent = 'seu navegador não conseguiu abrir a árvore 3D :('; }
 }
