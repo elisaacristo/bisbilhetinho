@@ -170,6 +170,7 @@ export function renderCarta(app, c, responses, ctx) {
     async (slot) => {
       if (ctx.mode !== 'real') { toast('Aqui quem recebe pendura uma foto'); return null; }
       const file = await pickPhoto();
+      if (!file) return null;
       let data = await compress(file, 720, .72);
       if (data.length > 480000) data = await compress(file, 520, .6);
       if (!await send('photo', data, slot)) return null;
