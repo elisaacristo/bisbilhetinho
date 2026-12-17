@@ -1107,6 +1107,26 @@ legend {
     border-radius: 0 0 18px 18px;
 }
 
+.quadro-wrap {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    width: min(350px, 100%);
+}
+
+.quadro-acts {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.quadro-acts .btn.ghost {
+    color: #fff8ea;
+    border-color: #fff8ea;
+    box-shadow: 3px 3px 0 #0005;
+}
+
 .quadro figcaption:empty {
     display: none;
 }
