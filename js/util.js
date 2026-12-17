@@ -16,9 +16,22 @@ export async function compress(file, max = 1200, q = .8) {
   return c.toDataURL('image/jpeg', q);
 }
 export function pickPhoto() {
-  return new Promise(ok => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
-    i.onchange = () => ok(i.files[0]); i.click();
+  return new Promise((resolve) => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    let done = false;
+    const finish = (file) => {
+      if (done) return;
+      done = true;
+      removeEventListener('focus', onFocus);
+      resolve(file || null);
+    };
+    const onFocus = () => setTimeout(() => finish(inp.files?.[0]), 500);
+    inp.onchange = () => finish(inp.files?.[0]);
+    inp.oncancel = () => finish(null);
+    addEventListener('focus', onFocus, { once: true });
+    inp.click();
   });
 }
 export function youtubeId(url) {
@@ -67,6 +80,7 @@ const lum = (h) => {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
   return .2126 * r + .7152 * g + .0722 * b;
 };
+
 export const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 export function aplicarTema(tema) {
   const c = coresDe(tema), s = document.body.style;
@@ -76,14 +90,12 @@ export function aplicarTema(tema) {
 export function limparTema() {
   ['--fundo', '--texto', '--destaque', '--sobre'].forEach(p => document.body.style.removeProperty(p));
 }
-
 const REACOES = { amei: ['❤️', 'Amei'], chorei: ['🥹', 'Chorei'], abraco: ['🤗', 'Queria te abraçar'] };
 export function lerReacao(body) {
   if (REACOES[body]) return REACOES[body];
   const m = /^custom:([^|]{1,16})\|(.{1,40})$/u.exec(body || '');
   return m ? [m[1], m[2]] : null;
 }
-
 export const ARVORES = {
   natal:     { nome: '🎄 Natal', titulo: 'Nossa árvore de Natal' },
   cerejeira: { nome: '🌸 Cerejeira', titulo: 'Nossa cerejeira' },
