@@ -272,7 +272,7 @@ function raspadinha(item, onDone) {
   $('.pular', o).onclick = () => { $('.pill', o).hidden = true; done(); };
 }
 
-async function abrirArvore(estilo, fotos, guest, addPhoto) {
+async function abrirArvore(estilo, fotos, guest, addPhoto, removePhoto) {
   const o = document.createElement('div'); o.className = 'tree';
   o.dataset.estilo = ARVORES[estilo] ? estilo : 'natal';
   o.innerHTML = `<button class="x" aria-label="fechar">✕</button><p class="loading">montando a árvore...</p>
